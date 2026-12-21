@@ -1,0 +1,806 @@
+/* IT Helpdesk Requests & Inline Task Chat */
+
+.wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #101a22;
+  color: #f8fafc;
+}
+
+.toolbar {
+  padding: 14px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #182631;
+  border-bottom: 1px solid #475569;
+}
+
+.toolbarLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.toolbarTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #e9edef;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tabBtn {
+  padding: 7px 14px;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: #20303d;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tabUnreadBadge {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+}
+
+.tabBtn:hover {
+  background: #202c33;
+  color: #e9edef;
+}
+
+.tabBtnActive {
+  background: #059669;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.tabBtnActive:hover {
+  background: #047857;
+  color: #ffffff;
+}
+
+.dateFilters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+}
+
+.dateLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dateInput {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #20303d;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 12px;
+  color-scheme: dark;
+}
+
+.raiseBannerWrap {
+  padding: 14px 22px 4px;
+}
+
+.raiseBannerBtn {
+  width: 100%;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: #059669;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.raiseBannerBtn:hover {
+  filter: brightness(1.08);
+}
+
+.listArea {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.listArea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.listArea::-webkit-scrollbar-thumb {
+  background: rgba(134, 150, 160, 0.3);
+  border-radius: 3px;
+}
+
+.emptyState {
+  padding: 28px 10px;
+  color: #cbd5e1;
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  border: 2px solid #00a884;
+  border-radius: 12px;
+  background: #172530;
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 0 18px rgba(0, 168, 132, 0.16);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #334155;
+}
+
+.taskBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.cardTopRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chatIconBtn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #2a3942;
+  border-radius: 50%;
+  background: #182229;
+  color: #e9edef;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.chatIconBtn:hover {
+  background: #202c33;
+  border-color: #00a884;
+}
+
+.chatCountBadge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.takeOverBtn {
+  padding: 6px 14px;
+  border: 1px solid #10b981;
+  border-radius: 999px;
+  background: #065f46;
+  color: #ecfdf5;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.takeOverBtn:hover:not(:disabled) {
+  background: #059669;
+  color: #ffffff;
+}
+
+.statusPill {
+  padding: 6px 14px;
+  border: 1px solid rgba(0, 168, 132, 0.45);
+  border-radius: 999px;
+  background: rgba(0, 168, 132, 0.08);
+  color: #00a884;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.requesterName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #00a884;
+}
+
+.timestamp {
+  font-size: 11.5px;
+  color: #8696a0;
+}
+
+.completedAt {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #8696a0;
+}
+
+.descriptionBox {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #1e2f3d;
+  border: 1px solid #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.descriptionText {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #e9edef;
+  white-space: pre-wrap;
+}
+
+.cardFooterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.badgesGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.attachChip,
+.tookByChip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.attachChip {
+  border: 1px solid #00a884;
+  background: rgba(0, 168, 132, 0.1);
+  color: #4ade80;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.attachChip:hover {
+  background: rgba(0, 168, 132, 0.2);
+}
+
+.chipLabel {
+  padding: 6px 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  font-weight: 600;
+}
+
+.chipValue {
+  padding: 6px 10px;
+}
+
+.tookByChip {
+  border: 1px solid #0ea5e9;
+  background: rgba(14, 165, 233, 0.1);
+  color: #38bdf8;
+}
+
+.completeBtn {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #059669;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.completeBtn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* ---------- Inline Task Chat ---------- */
+.taskChatBox {
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #1a2936;
+  overflow: hidden;
+}
+
+.taskChatHeader {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #223544;
+  border-bottom: 1px solid #475569;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.taskChatClose {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: #233138;
+  color: #aebac1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.taskChatClose:hover {
+  color: #e9edef;
+  background: #2f3e46;
+}
+
+.taskChatMessages {
+  min-height: 96px;
+  max-height: 215px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(134, 150, 160, 0.4) transparent;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.taskChatMessages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.taskChatMessages::-webkit-scrollbar-thumb {
+  background: rgba(134, 150, 160, 0.4);
+  border-radius: 3px;
+}
+
+.taskChatEmpty {
+  margin: auto;
+  font-size: 12.5px;
+  color: #8696a0;
+  text-align: center;
+}
+
+.taskBubbleMe,
+.taskBubbleOther {
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.taskBubbleMe {
+  align-self: flex-end;
+  background: #047857;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.taskBubbleOther {
+  align-self: flex-start;
+  background: #273842;
+  border: 1px solid #3b4f5c;
+}
+
+.taskBubbleMeta {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  margin-top: 4px;
+  text-align: right;
+}
+
+.taskChatComposer {
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #475569;
+  background: #223544;
+}
+
+.taskChatInput {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: #16222c;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 13px;
+}
+
+.taskChatInput:focus {
+  outline: none;
+  border-color: #00a884;
+}
+
+.taskChatSendBtn {
+  padding: 0 14px;
+  height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: #059669;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taskChatReadOnly {
+  padding: 10px 14px;
+  border-top: 1px solid #222d34;
+  text-align: center;
+  font-size: 12px;
+  color: #8696a0;
+}
+
+/* ---------- Raise a Request Modal ---------- */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 20, 26, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 65;
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 12px;
+  background: #202c33;
+  border: 1px solid #2f3e46;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.modalHeader {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #2a3942;
+}
+
+.modalHeader h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #e9edef;
+}
+
+.modalForm {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modalLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #aebac1;
+}
+
+.modalTextarea {
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid #2f3e46;
+  border-radius: 8px;
+  background: #111b21;
+  color: #e9edef;
+  font: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.modalTextarea:focus {
+  outline: none;
+  border-color: #00a884;
+}
+
+.modalFileInput {
+  display: none;
+}
+
+.uploadBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px dashed #00a884;
+  border-radius: 8px;
+  background: rgba(0, 168, 132, 0.08);
+  color: #4ade80;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.uploadBtn:hover {
+  background: rgba(0, 168, 132, 0.16);
+}
+
+.selectedFileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #111b21;
+  border: 1px solid #2a3942;
+  font-size: 12.5px;
+  color: #e9edef;
+}
+
+.selectedFileName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.removeSelectedFile {
+  border: 0;
+  background: transparent;
+  color: #f87171;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modalError {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #3f1820;
+  color: #fecaca;
+  font-size: 12.5px;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ---------- Light Theme Overrides ---------- */
+:global([data-theme="light"]) .wrap {
+  background: #eae6df;
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .toolbar {
+  background: #ffffff;
+  border-bottom-color: #e2e8f0;
+}
+
+:global([data-theme="light"]) .toolbarTitle,
+:global([data-theme="light"]) .descriptionText,
+:global([data-theme="light"]) .taskChatHeader {
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .dateFilters,
+:global([data-theme="light"]) .emptyState,
+:global([data-theme="light"]) .timestamp,
+:global([data-theme="light"]) .completedAt,
+:global([data-theme="light"]) .taskChatEmpty,
+:global([data-theme="light"]) .taskChatReadOnly,
+:global([data-theme="light"]) .modalLabel {
+  color: #475569;
+}
+
+:global([data-theme="light"]) .requesterName {
+  color: #047857;
+}
+
+:global([data-theme="light"]) .tabBtn {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+:global([data-theme="light"]) .tabBtnActive {
+  background: #00a884;
+  border-color: #00a884;
+  color: #ffffff;
+}
+
+:global([data-theme="light"]) .takeOverBtn {
+  background: #ecfdf5;
+  border-color: #059669;
+  color: #065f46;
+}
+
+:global([data-theme="light"]) .takeOverBtn:hover:not(:disabled) {
+  background: #d1fae5;
+  color: #064e3b;
+}
+
+:global([data-theme="light"]) .dateInput {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+:global([data-theme="light"]) .card {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+:global([data-theme="light"]) .cardTop {
+  border-bottom-color: #e2e8f0;
+}
+
+:global([data-theme="light"]) .descriptionBox {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+:global([data-theme="light"]) .taskChatBox {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+:global([data-theme="light"]) .taskChatHeader,
+:global([data-theme="light"]) .taskChatComposer {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+:global([data-theme="light"]) .taskBubbleMe {
+  background: #d9fdd3;
+  border-color: #bbf7d0;
+  color: #111b21;
+}
+
+:global([data-theme="light"]) .taskBubbleOther {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #111b21;
+}
+
+:global([data-theme="light"]) .taskBubbleMeta {
+  color: #64748b;
+}
+
+:global([data-theme="light"]) .taskChatInput {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .modalCard {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .modalHeader {
+  border-bottom-color: #e2e8f0;
+}
+
+:global([data-theme="light"]) .modalHeader h3 {
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .modalTextarea {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .attachChip {
+  background: #ecfdf5;
+  border-color: #047857;
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .tookByChip {
+  background: #eff6ff;
+  border-color: #1d4ed8;
+  color: #0f172a;
+}
+
+:global([data-theme="light"]) .chipLabel {
+  border-right-color: rgba(15, 23, 42, 0.2);
+}

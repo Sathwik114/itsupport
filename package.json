@@ -1,0 +1,103 @@
+{
+  "name": "itsupport",
+  "version": "1.0.18",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "node server.js --dev",
+    "build": "next build",
+    "start": "node server.js",
+    "lint": "eslint",
+    "electron:dev": "electron .",
+    "electron:build": "node scripts/build-electron-all.js",
+    "electron:publish": "node scripts/build-electron-all.js"
+  },
+  "browserslist": [
+    "chrome 109",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4"
+  ],
+  "dependencies": {
+    "@prisma/adapter-mssql": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "electron-updater": "^6.8.11",
+    "jose": "^6.3.0",
+    "ldapts": "^9.3.6",
+    "mssql": "^12.8.4",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "electron": "^34.0.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "prisma": "^7.10.1",
+    "tailwindcss": "4.3.3"
+  },
+  "build": {
+    "appId": "com.gti.itsupport.desktop",
+    "productName": "GTI IT Support",
+    "directories": {
+      "output": "dist"
+    },
+    "npmRebuild": false,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "files": [
+      "electron/**/*",
+      "public/electron-icon.ico",
+      "package.json",
+      "!node_modules/**/*",
+      "node_modules/electron-updater/**/*",
+      "node_modules/builder-util-runtime/**/*",
+      "node_modules/js-yaml/**/*",
+      "node_modules/lazy-val/**/*",
+      "node_modules/lodash.escaperegexp/**/*",
+      "node_modules/lodash.isequal/**/*",
+      "node_modules/semver/**/*",
+      "node_modules/tiny-typed-emitter/**/*",
+      "node_modules/fs-extra/**/*",
+      "node_modules/graceful-fs/**/*",
+      "node_modules/jsonfile/**/*",
+      "node_modules/universalify/**/*",
+      "node_modules/sax/**/*",
+      "node_modules/argparse/**/*",
+      "node_modules/debug/**/*",
+      "node_modules/ms/**/*",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ],
+      "icon": "public/electron-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "shortcutName": "GTI IT Support"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "http://10.40.20.4:8001/electron-updates/"
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+.page {
+  display: grid;
+  min-height: calc(100vh - 32px);
+  place-items: center;
+  padding: 28px 18px;
+  color: #172033;
+  background: linear-gradient(145deg, #eff6ff, #f8fafc 55%, #e0f2fe);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.card {
+  width: min(100%, 520px);
+  padding: 44px 42px 36px;
+  border: 1px solid #dbe5f0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(15, 37, 75, 0.14);
+  text-align: center;
+}
+
+.appMark {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(145deg, #2563eb, #1e3a8a);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+.appMark svg {
+  width: 30px;
+  height: 30px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: clamp(24px, 5vw, 32px);
+  line-height: 1.2;
+}
+
+.description {
+  max-width: 380px;
+  margin: 14px auto 18px;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.version {
+  margin: 0 0 20px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.downloadButton {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: #fff;
+  background: #059669;
+  box-shadow: 0 8px 18px rgba(5, 150, 105, 0.2);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.downloadButton:hover {
+  transform: translateY(-1px);
+  background: #047857;
+}
+
+.downloadButton:focus-visible,
+.backLink:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.note {
+  margin: 16px 0 20px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.backLink {
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .card {
+    padding: 34px 22px 28px;
+  }
+}

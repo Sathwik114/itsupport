@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model ITSUserMast {
+  EmpID      String?   @db.NVarChar(20)
+  EmpLevel   String?   @db.NChar(10)
+  Dept       String?   @db.NVarChar(50)
+  Section    String?   @db.NVarChar(50)
+  Empname    String?   @db.NVarChar(50)
+  Active     String    @default("Y") @db.NChar(1)
+  IsOnline   Boolean   @default(false)
+  Theme      String    @default("dark") @db.NVarChar(10)
+  LastSeenAt DateTime?
+
+  @@ignore
+}
+
+model ITSChatMessages {
+  Id               Int       @id @default(autoincrement())
+  ConversationKey  String    @db.NVarChar(100)
+  SenderEmpID      String    @db.NVarChar(20)
+  ReceiverEmpID    String?   @db.NVarChar(20)
+  EncryptedMessage String    @db.NVarChar(Max)
+  MessageHash      String    @db.NVarChar(64)
+  FileName         String?   @db.NVarChar(255)
+  FileType         String?   @db.NVarChar(120)
+  FileData           Bytes?
+  IsForwarded        Boolean   @default(false)
+  EditedAt           DateTime?
+  DeletedForSender   Boolean   @default(false)
+  DeletedForEveryone Boolean   @default(false)
+  DeletedByName      String?   @db.NVarChar(100)
+  DeliveredAt        DateTime?
+  SeenAt           DateTime?
+  CreatedAt        DateTime  @default(now())
+
+  @@index([ConversationKey, CreatedAt])
+}
+
+
+
+model ITSChatUserHidden {
+  EmpID     String @db.NVarChar(20)
+  MessageId Int
+
+  @@id([EmpID, MessageId])
+}
+
+model ITSHelpdeskRequests {
+  Id               Int       @id @default(autoincrement())
+  RequesterEmpID   String    @db.NVarChar(20)
+  Description      String    @db.NVarChar(Max)
+  FileName         String?   @db.NVarChar(255)
+  FileType         String?   @db.NVarChar(120)
+  FileData         Bytes?
+  Status           String    @default("pending") @db.NVarChar(20)
+  TookOverByEmpID  String?   @db.NVarChar(20)
+  TookOverAt       DateTime?
+  CompletedByEmpID String?   @db.NVarChar(20)
+  CompletedAt      DateTime?
+  CreatedAt        DateTime  @default(now())
+
+  @@index([Status, CreatedAt])
+}
+
+model ITSTaskChatMessages {
+  Id                Int      @id @default(autoincrement())
+  RequestId         Int
+  SenderEmpID       String   @db.NVarChar(20)
+  EncryptedMessage  String   @db.NVarChar(Max)
+  MessageHash       String   @db.NVarChar(64)
+  IsReadByRequester Boolean  @default(false)
+  IsReadByAssignee  Boolean  @default(false)
+  CreatedAt         DateTime @default(now())
+
+  @@index([RequestId, CreatedAt])
+}
+
+model ITSChatGroups {
+  Id             Int      @id @default(autoincrement())
+  Name           String   @db.NVarChar(100)
+  CreatedByEmpID String   @db.NVarChar(20)
+  CreatedAt      DateTime @default(now())
+}
+
+model ITSChatGroupMembers {
+  GroupId Int
+  EmpID   String @db.NVarChar(20)
+
+  @@id([GroupId, EmpID])
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Application Update</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 100vh;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #38bdf8;
+      }
+      .versions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .verCard {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #1e293b;
+        border: 1px solid #334155;
+      }
+      .verCard span {
+        display: block;
+        font-size: 11px;
+        color: #94a3b8;
+        text-transform: uppercase;
+      }
+      .verCard strong {
+        font-size: 15px;
+        color: #f8fafc;
+      }
+      .notes {
+        flex: 1;
+        padding: 12px;
+        border-radius: 8px;
+        background: #1e293b;
+        border: 1px solid #334155;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #cbd5e1;
+        max-height: 130px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+      }
+      .progressWrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .progressMeta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: #cbd5e1;
+      }
+      .progressTrack {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: #1e293b;
+        border: 1px solid #334155;
+        overflow: hidden;
+      }
+      .progressBar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #0ea5e9, #10b981);
+        transition: width 0.2s ease;
+      }
+      .status {
+        font-size: 13px;
+        color: #4ade80;
+        font-weight: 600;
+      }
+      .error {
+        color: #f87171;
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      button {
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .laterBtn {
+        background: #334155;
+        color: #e2e8f0;
+      }
+      .installBtn {
+        background: #059669;
+        color: #ffffff;
+      }
+      .installBtn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1 id="title">Application Update Available</h1>
+    </div>
+
+    <div class="versions">
+      <div class="verCard">
+        <span>Current Version</span>
+        <strong id="currentVer">-</strong>
+      </div>
+      <div class="verCard">
+        <span>New Version</span>
+        <strong id="newVer">-</strong>
+      </div>
+    </div>
+
+    <div class="notes" id="releaseNotes">Checking release notes...</div>
+
+    <div class="progressWrap">
+      <div class="progressMeta">
+        <span id="statusText" class="status">Preparing download...</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="progressTrack">
+        <div class="progressBar" id="progressBar"></div>
+      </div>
+      <div class="progressMeta">
+        <span id="sizeText"></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="laterBtn" id="laterBtn">Remind Me Later</button>
+      <button type="button" class="installBtn" id="installBtn" disabled>
+        Restart &amp; Install
+      </button>
+    </div>
+
+    <script>
+      const currentVerEl = document.getElementById("currentVer");
+      const newVerEl = document.getElementById("newVer");
+      const notesEl = document.getElementById("releaseNotes");
+      const statusEl = document.getElementById("statusText");
+      const percentEl = document.getElementById("percentText");
+      const sizeEl = document.getElementById("sizeText");
+      const barEl = document.getElementById("progressBar");
+      const installBtn = document.getElementById("installBtn");
+      const laterBtn = document.getElementById("laterBtn");
+
+      function formatMb(bytes) {
+        if (!bytes) return "0 MB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function stripHtml(text) {
+        if (!text) return "Bug fixes and performance improvements.";
+        const div = document.createElement("div");
+        div.innerHTML = String(text);
+        return div.textContent || div.innerText || "";
+      }
+
+      if (window.electronAPI) {
+        window.electronAPI.onUpdateState((state) => {
+          if (state.currentVersion) currentVerEl.textContent = state.currentVersion;
+          if (state.newVersion) newVerEl.textContent = state.newVersion;
+          if (state.releaseNotes !== undefined) {
+            notesEl.textContent = stripHtml(state.releaseNotes);
+          }
+
+          if (state.phase === "available") {
+            statusEl.className = "status";
+            statusEl.textContent = "Downloading application update...";
+            installBtn.disabled = true;
+          } else if (state.phase === "downloading") {
+            const pct = Math.round(state.percent || 0);
+            statusEl.className = "status";
+            statusEl.textContent = "Downloading application update...";
+            percentEl.textContent = pct + "%";
+            barEl.style.width = pct + "%";
+            if (state.total) {
+              sizeEl.textContent =
+                formatMb(state.transferred) + " / " + formatMb(state.total);
+            }
+            installBtn.disabled = true;
+          } else if (state.phase === "downloaded") {
+            statusEl.className = "status";
+            statusEl.textContent = "A new version is ready to install.";
+            percentEl.textContent = "100%";
+            barEl.style.width = "100%";
+            installBtn.disabled = false;
+          } else if (state.phase === "error") {
+            statusEl.className = "status error";
+            statusEl.textContent = state.error || "Update download failed.";
+            installBtn.disabled = true;
+          }
+        });
+
+        installBtn.addEventListener("click", () => {
+          installBtn.disabled = true;
+          statusEl.textContent = "Restarting to install update...";
+          window.electronAPI.installUpdate();
+        });
+
+        laterBtn.addEventListener("click", () => {
+          window.electronAPI.remindLater();
+        });
+      }
+    </script>
+  </body>
+</html>
