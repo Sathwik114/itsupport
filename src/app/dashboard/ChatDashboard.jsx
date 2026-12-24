@@ -1817,7 +1817,12 @@ export default function ChatDashboard({
               </div>
 
               <div className={styles.chatHeaderActions} ref={chatMenuRef}>
-                {activeChat.isGroup && (
+                {activeChat.isGroup &&
+                  !(
+                    (activeChat.id === "channel-gti-members" ||
+                      activeChat.id === "channel-it-help-desk") &&
+                    !isItDepartment
+                  ) && (
                   <button
                     type="button"
                     className={styles.iconBtn}

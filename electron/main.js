@@ -1,7 +1,7 @@
 const http = require("node:http");
 const https = require("node:https");
 const path = require("node:path");
-const { app, BrowserWindow, ipcMain, Menu, screen, session, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, powerMonitor, screen, session, shell } = require("electron");
 const {
   APP_NAME,
   APP_ID,
@@ -636,11 +636,25 @@ function registerIpcHandlers() {
   });
 }
 
+function flushSessionCookies() {
+  try {
+    const ses = session.fromPartition(SESSION_PARTITION);
+    ses.cookies.flushStore().catch(() => {});
+  } catch {
+    // Ignore cookie flush errors
+  }
+}
+
 function setupSessionPermissions() {
   const appSession = session.fromPartition(SESSION_PARTITION);
   appSession.setPermissionRequestHandler((webContents, permission, callback) => {
     const url = webContents.getURL();
     callback(permission === "notifications" && url.startsWith(APP_ORIGIN));
+  });
+  appSession.cookies.on("changed", (_event, cookie) => {
+    if (cookie?.name === "auth_token") {
+      flushSessionCookies();
+    }
   });
 }
 
@@ -668,6 +682,11 @@ app.whenReady().then(() => {
   pollTimer = setInterval(pollBackgroundMessages, MESSAGE_POLL_INTERVAL_MS);
   connectivityTimer = setInterval(monitorAppConnectivity, 4000);
 
+  powerMonitor.on("shutdown", () => {
+    isQuitting = true;
+    flushSessionCookies();
+  });
+
   app.on("activate", () => {
     focusMainWindow();
   });
@@ -675,6 +694,7 @@ app.whenReady().then(() => {
 
 app.on("before-quit", () => {
   isQuitting = true;
+  flushSessionCookies();
   if (pollTimer) {
     clearInterval(pollTimer);
     pollTimer = null;

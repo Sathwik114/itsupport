@@ -1531,6 +1531,13 @@
   color: #0f172a;
 }
 
+.ipDetailsTable .taskPill,
+:global([data-theme="dark"]) .ipDetailsTable .taskPill {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
 .reportDetailSection {
   margin-top: 14px;
   display: flex;
