@@ -205,3 +205,4 @@ export async function getHrStatusesForEmpCodes(empCodes) {
 
   return statusMap;
 }
+

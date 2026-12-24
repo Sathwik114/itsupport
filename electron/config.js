@@ -52,3 +52,4 @@ module.exports = {
   MESSAGE_POLL_INTERVAL_MS: 5 * 1000,
   ICON_PATH: path.join(__dirname, "..", "public", "electron-icon.ico"),
 };
+

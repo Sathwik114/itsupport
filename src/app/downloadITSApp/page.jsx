@@ -24,25 +24,7 @@ export default function DownloadITSupportAppPage() {
           Install the Windows desktop app for employee chats and IT Helpdesk Requests.
         </p>
         <p className={styles.version}>Version {packageInfo.version} · Windows 64-bit &amp; 32-bit</p>
-        <div className={styles.downloadActions}>
-          <a
-            className={styles.downloadButton}
-            href="/downloads/IT-Support-Setup-64bit.exe"
-            download={`GTI IT Support Setup ${packageInfo.version}-x64.exe`}
-          >
-            Download 64-bit
-            <span>Recommended for most PCs</span>
-          </a>
-          <a
-            className={`${styles.downloadButton} ${styles.downloadButtonSecondary}`}
-            href="/downloads/IT-Support-Setup-32bit.exe"
-            download={`GTI IT Support Setup ${packageInfo.version}-ia32.exe`}
-          >
-            Download 32-bit
-            <span>For 32-bit (x86) Windows</span>
-          </a>
-        </div>
-        <DownloadPcChecker />
+        <DownloadPcChecker version={packageInfo.version} />
         <p className={styles.note}>After the download finishes, open the installer and follow the setup steps.</p>
         <Link href="/login" className={styles.backLink}>Back to sign in</Link>
       </section>

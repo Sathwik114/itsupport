@@ -74,6 +74,10 @@
   gap: 12px;
 }
 
+.downloadActionsSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .downloadButton {
   display: flex;
   flex-direction: column;
@@ -105,6 +109,11 @@
 
 .downloadButtonSecondary:hover {
   background: #1e40af;
+}
+
+.downloadButtonRecommended {
+  border: 3px solid #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 10px 22px rgba(15, 23, 42, 0.18);
 }
 
 .downloadButton:hover {

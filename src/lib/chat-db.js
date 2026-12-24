@@ -285,3 +285,4 @@ export function buildConversationKey(currentEmpId, targetConversationId) {
 
   return null;
 }
+

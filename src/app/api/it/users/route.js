@@ -13,7 +13,10 @@ export async function GET() {
       );
     }
 
-    if (!currentUser.isIt || currentUser.empLevel !== "1") {
+    if (
+      !currentUser.isIt ||
+      (currentUser.empLevel !== "1" && currentUser.empLevel !== "2")
+    ) {
       return Response.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
@@ -129,6 +132,12 @@ export async function PATCH(request) {
     }
 
     if (hasEmpLevel) {
+      if (currentUser.empLevel !== "1") {
+        return Response.json(
+          { success: false, message: "Only level 1 users can update user levels" },
+          { status: 403 }
+        );
+      }
       const targetRows = await prisma.$queryRaw`
         SELECT TOP 1 LTRIM(RTRIM(ISNULL(Dept, ''))) AS Dept
         FROM dbo.ITSUserMast
@@ -181,3 +190,4 @@ export async function PATCH(request) {
     );
   }
 }
+

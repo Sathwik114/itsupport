@@ -324,6 +324,98 @@ export default function ITReportsView({ onClose }) {
     URL.revokeObjectURL(url);
   }
 
+  if (chatModalReport) {
+    return (
+      <div className={`${styles.wrap} ${styles.reportsWrap} ${styles.ipDetailsWrap}`}>
+        <div className={styles.ipDetailsHeader}>
+          <div className={styles.ipDetailsHeaderText}>
+            <span className={styles.ipDetailsTitle}>
+              Task #{chatModalReport.id} ·{" "}
+              {chatModalReport.status === "took_over"
+                ? "TOOK OVER"
+                : chatModalReport.status === "completed"
+                ? "COMPLETED"
+                : String(chatModalReport.status || "").toUpperCase()}
+              {chatModalReport.status === "took_over" && chatModalReport.tookOverAt ? (
+                <span className={styles.reportHeaderTime}>
+                  {" "}({chatModalReport.tookOverAt})
+                </span>
+              ) : chatModalReport.status === "completed" && chatModalReport.completedAt ? (
+                <span className={styles.reportHeaderTime}>
+                  {" "}({chatModalReport.completedAt})
+                </span>
+              ) : null}
+            </span>
+            <span className={styles.ipDetailsSub}>
+              {chatModalReport.requesterEmpId} · {chatModalReport.requesterName}
+              {chatModalReport.requesterDept
+                ? ` · ${chatModalReport.requesterDept}`
+                : ""}
+              {chatModalReport.requesterSection
+                ? ` · ${chatModalReport.requesterSection}`
+                : ""}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={styles.ipDetailsBackBtn}
+            onClick={() => setChatModalReport(null)}
+          >
+            ← Back
+          </button>
+        </div>
+
+        <div className={styles.reportDetailSection}>
+          <div className={`${styles.ipDetailsSubTitleWrap} ${styles.reportProblemHeaderRow}`}>
+            <span className={styles.ipDetailsSectionTitle}>Problem</span>
+            <span className={styles.reportProblemDate}>
+              Date: {formatReportDate(chatModalReport.createdAtIso)}
+            </span>
+          </div>
+          <div className={styles.reportProblemBox}>
+            <p className={styles.reportProblemText}>
+              {chatModalReport.description || "-"}
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.reportChatSection}>
+          <div className={`${styles.ipDetailsSubTitleWrap} ${styles.reportProblemHeaderRow}`}>
+            <span className={styles.ipDetailsSectionTitle}>Task Chat</span>
+            <span className={styles.reportProblemDate}>
+              Took By: {chatModalReport.tookOverByName || chatModalReport.tookOverByEmpId || "-"}
+            </span>
+          </div>
+          <div ref={taskChatBodyRef} className={styles.reportTaskChatFullBody}>
+            {taskChatLoading ? (
+              <p className={styles.reportChatEmpty}>Loading task chat...</p>
+            ) : taskChatError ? (
+              <p className={styles.reportChatEmpty}>{taskChatError}</p>
+            ) : taskChatMessages.length === 0 ? (
+              <p className={styles.reportChatEmpty}>No task chat messages yet.</p>
+            ) : (
+              taskChatMessages.map((m) => (
+                <div
+                  key={m.id}
+                  className={
+                    m.fromMe
+                      ? styles.reportChatBubbleMe
+                      : styles.reportChatBubbleOther
+                  }
+                >
+                  <div className={styles.reportChatText}>{m.text}</div>
+                  <span className={styles.reportChatMeta}>
+                    {m.sender} · {m.time}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <header className={styles.reportsHeader}>
@@ -710,70 +802,7 @@ export default function ITReportsView({ onClose }) {
         </table>
       </div>
       </div>
-
-      {chatModalReport && (
-        <div
-          className={styles.reportChatBackdrop}
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setChatModalReport(null);
-            }
-          }}
-        >
-          <section
-            className={styles.reportChatModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="report-task-chat-title"
-          >
-            <div className={styles.reportChatHeader}>
-              <div>
-                <h3 id="report-task-chat-title" className={styles.reportChatTitle}>
-                  Task Chat · #{chatModalReport.id}
-                </h3>
-                <p className={styles.reportChatSub}>
-                  {chatModalReport.requesterName} · {chatModalReport.requesterDept || "-"}
-                </p>
-              </div>
-              <button
-                type="button"
-                className={styles.reportChatClose}
-                onClick={() => setChatModalReport(null)}
-                aria-label="Close task chat"
-              >
-                ×
-              </button>
-            </div>
-
-            <div ref={taskChatBodyRef} className={styles.reportChatBody}>
-              {taskChatLoading ? (
-                <p className={styles.reportChatEmpty}>Loading task chat...</p>
-              ) : taskChatError ? (
-                <p className={styles.reportChatEmpty}>{taskChatError}</p>
-              ) : taskChatMessages.length === 0 ? (
-                <p className={styles.reportChatEmpty}>No task chat messages yet.</p>
-              ) : (
-                taskChatMessages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={
-                      m.fromMe
-                        ? styles.reportChatBubbleMe
-                        : styles.reportChatBubbleOther
-                    }
-                  >
-                    <div className={styles.reportChatText}>{m.text}</div>
-                    <span className={styles.reportChatMeta}>
-                      {m.sender} · {m.time}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-        </div>
-      )}
     </>
   );
 }
+

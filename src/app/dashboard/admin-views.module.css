@@ -388,12 +388,12 @@
 
 .maintainUsersTable th:nth-child(2),
 .maintainUsersTable td:nth-child(2) {
-  width: 16%;
+  width: 15%;
 }
 
 .maintainUsersTable th:nth-child(3),
 .maintainUsersTable td:nth-child(3) {
-  width: 14%;
+  width: 13%;
 }
 
 .maintainUsersTable th:nth-child(4),
@@ -415,7 +415,7 @@
 
 .maintainUsersTable th:nth-child(8),
 .maintainUsersTable td:nth-child(8) {
-  width: 8%;
+  width: 10%;
 }
 
 .maintainUsersTable th:nth-child(9),
@@ -430,11 +430,48 @@
   text-overflow: ellipsis;
 }
 
+.maintainUsersTableNoLevel {
+  min-width: 820px;
+}
+
+.maintainUsersTableNoLevel th:nth-child(1),
+.maintainUsersTableNoLevel td:nth-child(1) {
+  width: 9%;
+}
+
+.maintainUsersTableNoLevel th:nth-child(2),
+.maintainUsersTableNoLevel td:nth-child(2) {
+  width: 22%;
+}
+
+.maintainUsersTableNoLevel th:nth-child(3),
+.maintainUsersTableNoLevel td:nth-child(3) {
+  width: 18%;
+}
+
+.maintainUsersTableNoLevel th:nth-child(4),
+.maintainUsersTableNoLevel td:nth-child(4) {
+  width: 13%;
+}
+
+.maintainUsersTableNoLevel th:nth-child(5),
+.maintainUsersTableNoLevel td:nth-child(5) {
+  width: 8%;
+}
+
+.maintainUsersTableNoLevel th:nth-child(6),
+.maintainUsersTableNoLevel td:nth-child(6),
+.maintainUsersTableNoLevel th:nth-child(7),
+.maintainUsersTableNoLevel td:nth-child(7) {
+  width: 15%;
+}
+
 .maintainUsersTable th {
   position: sticky;
   top: 0;
   z-index: 2;
   height: 30px;
+  text-transform: none;
 }
 
 .maintainUsersTable tbody tr {
@@ -501,12 +538,18 @@
 /* ---------- IT Maintain Users ---------- */
 .activeActionBtn,
 .inactiveActionBtn {
-  padding: 6px 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 6px;
   border: 0;
   border-radius: 6px;
   font: inherit;
-  font-size: 12px;
+  font-size: clamp(10.5px, 0.9vw, 12px);
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   color: #ffffff;
 }
@@ -771,21 +814,21 @@
 }
 
 .reportsHeader .statCard {
-  flex: 0 1 112px;
-  gap: 4px;
-  padding: 4px 6px;
-  background: #ffe8db;
-  border-color: #edc6ad;
+  flex: 0 1 124px;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #ffffff;
+  border-color: #cbd5e1;
 }
 
 .reportsHeader .statCard span {
-  color: #704b3f;
-  font-size: 9px;
+  color: #475569;
+  font-size: 10.5px;
 }
 
 .reportsHeader .statCard strong {
-  color: #a64e2d;
-  font-size: 13px;
+  color: #0f172a;
+  font-size: 15px;
 }
 
 @media (max-width: 1300px) {
@@ -807,17 +850,17 @@
   }
 
   .reportsHeader .statCard {
-    flex: 0 1 90px;
-    max-width: 96px;
-    padding: 3px 5px;
+    flex: 0 1 104px;
+    max-width: 112px;
+    padding: 3px 6px;
   }
 
   .reportsHeader .statCard span {
-    font-size: 8.5px;
+    font-size: 9.5px;
   }
 
   .reportsHeader .statCard strong {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 
@@ -835,13 +878,15 @@
 .reportsWrap .tableWrap {
   background: #fffaf7;
   border-color: #e7cfc2;
-  max-height: 430px;
-  overflow-y: auto;
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
 }
 
 .reportsWrap {
   padding-top: 8px;
+  overflow: hidden;
 }
 
 .reportsWrap .filterToolbar {
@@ -885,18 +930,18 @@
 .reportsWrap .statCard {
   background: #ffffff;
   border-color: #cbd5e1;
-  flex: 0 1 126px;
-  gap: 5px;
-  padding: 6px 8px;
+  flex: 0 1 178px;
+  gap: 10px;
+  padding: 10px 14px;
 }
 
 .reportsWrap .statCard strong {
   color: #0f172a;
-  font-size: 15px;
+  font-size: 21px;
 }
 
 .reportsWrap .statCard span {
-  font-size: 10px;
+  font-size: 13.5px;
 }
 
 .reportsWrap .filterInput,
@@ -919,15 +964,15 @@
 }
 
 .reportsWrap .table tbody tr.reportRowPending td {
-  background: #c4b7aa;
+  background: #fee2e2;
 }
 
 .reportsWrap .table tbody tr.reportRowTookOver td {
-  background: #d1d6d2;
+  background: #ffedd5;
 }
 
 .reportsWrap .table tbody tr.reportRowCompleted td {
-  background: #f7f8f8;
+  background: #ffffff;
 }
 
 .reportsWrap .table tbody tr {
@@ -1207,13 +1252,19 @@
 }
 
 .updateLevelBtn {
-  padding: 4px 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 6px;
   border: 0;
   border-radius: 6px;
   background: #2563eb;
   color: #ffffff;
-  font-size: 12px;
+  font-size: clamp(10.5px, 0.9vw, 12px);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -1321,3 +1372,249 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.ipDetailsWrap {
+  padding: 0 16px 16px;
+  gap: 0;
+  overflow-y: auto;
+}
+
+.ipDetailsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 58px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  border-radius: 0;
+  background: #ffffff;
+  border: 0;
+  border-bottom: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+
+.ipDetailsHeaderText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ipDetailsSubBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.ipDetailsSubTitleWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.ipDetailsSectionTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.ipDetailsTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+:global([data-theme="dark"]) .ipDetailsWrap .ipDetailsTitle {
+  color: #0f172a;
+}
+
+.ipDetailsSub {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ipDetailsSearchInput {
+  width: 260px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.ipDetailsSearchInput:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+}
+
+.ipDetailsBackBtn {
+  padding: 4px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ipDetailsBackBtn:hover {
+  background: #0f172a;
+}
+
+.tableWrap.ipDetailsTableWrap {
+  width: 100%;
+  flex: 0 0 auto;
+  max-height: 222px;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+}
+
+.tableWrap.computerDetailsTableWrap {
+  width: 100%;
+  flex: 0 0 auto;
+  max-height: 150px;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+}
+
+.ipDetailsTable {
+  width: 100%;
+  table-layout: auto;
+}
+
+.ipDetailsTable th:not(:last-child),
+.ipDetailsTable td:not(:last-child),
+.ipDetailsTable th:last-child,
+.ipDetailsTable td:last-child {
+  width: auto;
+}
+
+.ipDetailsTable th,
+:global([data-theme="light"]) .ipDetailsTable th,
+:global([data-theme="dark"]) .ipDetailsTable th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-transform: none;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #ffffff;
+}
+
+.ipDetailsTable td,
+:global([data-theme="light"]) .ipDetailsTable td,
+:global([data-theme="dark"]) .ipDetailsTable td {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+.reportDetailSection {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.reportProblemBox {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #0f172a;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.reportProblemHeaderRow {
+  justify-content: space-between;
+}
+
+.reportProblemDate {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.reportProblemCompleted {
+  margin-left: auto;
+}
+
+.reportHeaderTime {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.reportProblemText {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.reportProblemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #475569;
+}
+
+.reportDetailSection .ipDetailsSubTitleWrap,
+.reportChatSection .ipDetailsSubTitleWrap {
+  flex: 0 0 auto;
+  width: 100%;
+  padding-bottom: 4px;
+}
+
+.reportChatSection {
+  margin-top: 12px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reportTaskChatFullBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+

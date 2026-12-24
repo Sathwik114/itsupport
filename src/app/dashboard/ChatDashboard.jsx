@@ -190,6 +190,7 @@ export default function ChatDashboard({
   const [activePanel, setActivePanel] = useState(null);
   const [sidebarQuery, setSidebarQuery] = useState("");
   const [itUsersQuery, setItUsersQuery] = useState("");
+  const [viewingIpDetails, setViewingIpDetails] = useState(false);
   const [chatSearchOpen, setChatSearchOpen] = useState(false);
   const [chatSearchQuery, setChatSearchQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1521,7 +1522,8 @@ export default function ChatDashboard({
                     IT Reports
                   </button>
                 )}
-                {isItDepartment && currentUser.empLevel === "1" && (
+                {isItDepartment &&
+                  (currentUser.empLevel === "1" || currentUser.empLevel === "2") && (
                   <button
                     type="button"
                     className={styles.menuItem}
@@ -1529,6 +1531,7 @@ export default function ChatDashboard({
                       setMenuOpen(false);
                       setActiveId(null);
                       setActivePanel("maintain_users");
+                      setViewingIpDetails(false);
                     }}
                     role="menuitem"
                   >
@@ -1747,33 +1750,40 @@ export default function ChatDashboard({
           />
         ) : activePanel === "maintain_users" ? (
           <>
-            <header className={styles.chatHeader}>
-              <div className={styles.chatHeaderInfo}>
-                <span className={styles.chatHeaderTitle}>IT Maintain Users</span>
-                <span className={styles.chatHeaderSub}>
-                  Manage employee active status (Y / N)
-                </span>
-              </div>
-              <div
-                className={`${styles.searchInputBox} ${styles.maintainUsersSearchBox}`}
-              >
-                <input
-                  type="text"
-                  placeholder="Search by ID, Name, Department..."
-                  value={itUsersQuery}
-                  onChange={(event) => setItUsersQuery(event.target.value)}
-                  aria-label="Search users by ID, name, or department"
+            {!viewingIpDetails && (
+              <header className={styles.chatHeader}>
+                <div className={styles.chatHeaderInfo}>
+                  <span className={styles.chatHeaderTitle}>IT Maintain Users</span>
+                  <span className={styles.chatHeaderSub}>
+                    Manage employee active status (Y / N)
+                  </span>
+                </div>
+                <div
+                  className={`${styles.searchInputBox} ${styles.maintainUsersSearchBox}`}
+                >
+                  <input
+                    type="text"
+                    placeholder="Search by ID, Name, Department..."
+                    value={itUsersQuery}
+                    onChange={(event) => setItUsersQuery(event.target.value)}
+                    aria-label="Search users by ID, name, or department"
+                  />
+                </div>
+                <CloseModalButton
+                  className={styles.maintainUsersCloseButton}
+                  onClick={() => {
+                    setViewingIpDetails(false);
+                    setActivePanel(null);
+                    setActiveId(null);
+                  }}
                 />
-              </div>
-              <CloseModalButton
-                className={styles.maintainUsersCloseButton}
-                onClick={() => {
-                  setActivePanel(null);
-                  setActiveId(null);
-                }}
-              />
-            </header>
-            <ITMaintainUsersView query={itUsersQuery} />
+              </header>
+            )}
+            <ITMaintainUsersView
+              query={itUsersQuery}
+              onIpDetailsChange={setViewingIpDetails}
+              canManageLevels={currentUser.empLevel === "1"}
+            />
           </>
         ) : !activeChat ? (
           <div className={styles.emptyChatState}>

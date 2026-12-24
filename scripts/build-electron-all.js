@@ -104,3 +104,4 @@ for (const { arch, downloadFileName, electronVersion } of architectures) {
     // Ignore transient Windows file locks on temp unpacked directory
   }
 }
+
