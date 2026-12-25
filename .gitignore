@@ -55,3 +55,6 @@ public/downloads/
 node_modules/
 .next/
 .env*
+
+*.blockmap
+public/electron-updates/
