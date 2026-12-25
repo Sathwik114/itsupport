@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const https = require("node:https");
 const path = require("node:path");
+<<<<<<< HEAD
 const {
   app,
   BrowserWindow,
@@ -13,6 +14,9 @@ const {
   session,
   shell,
 } = require("electron");
+=======
+const { app, BrowserWindow, ipcMain, Menu, powerMonitor, screen, session, shell } = require("electron");
+>>>>>>> 7b85916816749a7ab13f4dc602da26a2aae54e1d
 const {
   APP_NAME,
   APP_ID,
@@ -650,6 +654,7 @@ function registerIpcHandlers() {
   });
 }
 
+<<<<<<< HEAD
 function getSessionBackupPath() {
   return path.join(app.getPath("userData"), "session.dat");
 }
@@ -735,6 +740,8 @@ async function restorePersistedAuthToken() {
   }
 }
 
+=======
+>>>>>>> 7b85916816749a7ab13f4dc602da26a2aae54e1d
 function flushSessionCookies() {
   try {
     const ses = session.fromPartition(SESSION_PARTITION);
@@ -750,6 +757,7 @@ function setupSessionPermissions() {
     const url = webContents.getURL();
     callback(permission === "notifications" && url.startsWith(APP_ORIGIN));
   });
+<<<<<<< HEAD
   appSession.cookies.on("changed", (_event, cookie, cause, removed) => {
     if (cookie?.name === "auth_token") {
       if (removed && (cause === "explicit" || cause === "expired-overwrite")) {
@@ -757,6 +765,10 @@ function setupSessionPermissions() {
       } else if (!removed && cookie.value) {
         savePersistedAuthToken(cookie.value);
       }
+=======
+  appSession.cookies.on("changed", (_event, cookie) => {
+    if (cookie?.name === "auth_token") {
+>>>>>>> 7b85916816749a7ab13f4dc602da26a2aae54e1d
       flushSessionCookies();
     }
   });
