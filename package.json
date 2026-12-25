@@ -1,6 +1,6 @@
 {
   "name": "itsupport",
-  "version": "1.0.18",
+  "version": "1.0.20",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -85,9 +85,9 @@
       "icon": "public/electron-icon.ico"
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": false,
+      "oneClick": true,
       "perMachine": false,
+      "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "runAfterFinish": true,

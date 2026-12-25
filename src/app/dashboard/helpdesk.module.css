@@ -417,8 +417,8 @@
 }
 
 .taskChatMessages {
-  min-height: 96px;
-  max-height: 215px;
+  height: calc(100vh - 460px);
+  min-height: 200px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(134, 150, 160, 0.4) transparent;

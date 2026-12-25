@@ -1,8 +1,8 @@
-version: 1.0.18
+version: 1.0.23
 files:
-  - url: GTI IT Support Setup 1.0.18-x64.exe
-    sha512: 9AyALyck6WWtabvTTHLuMsz0QFEbPV29uR6eLQHlzlEEK9/fyKQrG1XZSi37o6+dPifmDyRPprtBJFjNQf6R0A==
-    size: 81308120
-path: GTI IT Support Setup 1.0.18-x64.exe
-sha512: 9AyALyck6WWtabvTTHLuMsz0QFEbPV29uR6eLQHlzlEEK9/fyKQrG1XZSi37o6+dPifmDyRPprtBJFjNQf6R0A==
-releaseDate: '2026-12-18T05:19:47.628Z'
+  - url: GTI IT Support Setup 1.0.23-x64.exe
+    sha512: w4FGXkBquZHh+wuidd3E9oMYpw82SdUpY3vROR5J9sM5fWjEkzaLb3FVP0TSX2Q9ZXgEOFjTHre17XGObYocxQ==
+    size: 81253353
+path: GTI IT Support Setup 1.0.23-x64.exe
+sha512: w4FGXkBquZHh+wuidd3E9oMYpw82SdUpY3vROR5J9sM5fWjEkzaLb3FVP0TSX2Q9ZXgEOFjTHre17XGObYocxQ==
+releaseDate: '2026-12-24T09:01:23.411Z'

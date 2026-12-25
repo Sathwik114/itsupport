@@ -1,7 +1,18 @@
+const fs = require("node:fs");
 const http = require("node:http");
 const https = require("node:https");
 const path = require("node:path");
-const { app, BrowserWindow, ipcMain, Menu, screen, session, shell } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  Menu,
+  powerMonitor,
+  safeStorage,
+  screen,
+  session,
+  shell,
+} = require("electron");
 const {
   APP_NAME,
   APP_ID,
@@ -371,6 +382,9 @@ async function pollBackgroundMessages() {
     const summaryRes = await fetchJson(`${APP_URL}/api/chat/messages?summary=true`, headers);
 
     if (summaryRes.status === 401 || summaryRes.status === 403) {
+      if (summaryRes.status === 401) {
+        clearPersistedAuthToken();
+      }
       resetPollerState();
       return;
     }
@@ -636,18 +650,123 @@ function registerIpcHandlers() {
   });
 }
 
+function getSessionBackupPath() {
+  return path.join(app.getPath("userData"), "session.dat");
+}
+
+function savePersistedAuthToken(token) {
+  if (!token) return;
+  try {
+    const filePath = getSessionBackupPath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    if (safeStorage.isEncryptionAvailable()) {
+      const encrypted = safeStorage.encryptString(token);
+      fs.writeFileSync(
+        filePath,
+        JSON.stringify({ encrypted: true, data: encrypted.toString("base64") }),
+        "utf8"
+      );
+    } else {
+      fs.writeFileSync(
+        filePath,
+        JSON.stringify({
+          encrypted: false,
+          data: Buffer.from(token, "utf8").toString("base64"),
+        }),
+        "utf8"
+      );
+    }
+  } catch {
+    // Ignore hardware session write errors
+  }
+}
+
+function clearPersistedAuthToken() {
+  try {
+    const filePath = getSessionBackupPath();
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch {
+    // Ignore cleanup errors
+  }
+}
+
+async function restorePersistedAuthToken() {
+  try {
+    const ses = session.fromPartition(SESSION_PARTITION);
+    const existing = await ses.cookies.get({ url: APP_URL, name: "auth_token" });
+    if (existing?.[0]?.value) {
+      savePersistedAuthToken(existing[0].value);
+      return;
+    }
+
+    const filePath = getSessionBackupPath();
+    if (!fs.existsSync(filePath)) return;
+
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    if (!parsed?.data) return;
+
+    let token = "";
+    const rawBuf = Buffer.from(parsed.data, "base64");
+    if (parsed.encrypted) {
+      if (!safeStorage.isEncryptionAvailable()) return;
+      token = safeStorage.decryptString(rawBuf);
+    } else {
+      token = rawBuf.toString("utf8");
+    }
+
+    if (!token) return;
+
+    const parsedUrl = new URL(APP_URL);
+    await ses.cookies.set({
+      url: APP_URL,
+      name: "auth_token",
+      value: token,
+      path: "/",
+      httpOnly: true,
+      secure: parsedUrl.protocol === "https:",
+      sameSite: "lax",
+      expirationDate: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
+    });
+    await ses.cookies.flushStore();
+  } catch {
+    // Ignore restore errors
+  }
+}
+
+function flushSessionCookies() {
+  try {
+    const ses = session.fromPartition(SESSION_PARTITION);
+    ses.cookies.flushStore().catch(() => {});
+  } catch {
+    // Ignore cookie flush errors
+  }
+}
+
 function setupSessionPermissions() {
   const appSession = session.fromPartition(SESSION_PARTITION);
   appSession.setPermissionRequestHandler((webContents, permission, callback) => {
     const url = webContents.getURL();
     callback(permission === "notifications" && url.startsWith(APP_ORIGIN));
   });
+  appSession.cookies.on("changed", (_event, cookie, cause, removed) => {
+    if (cookie?.name === "auth_token") {
+      if (removed && (cause === "explicit" || cause === "expired-overwrite")) {
+        clearPersistedAuthToken();
+      } else if (!removed && cookie.value) {
+        savePersistedAuthToken(cookie.value);
+      }
+      flushSessionCookies();
+    }
+  });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   app.setAppUserModelId(APP_ID);
   Menu.setApplicationMenu(null);
 
+  await restorePersistedAuthToken();
   setupSessionPermissions();
   registerIpcHandlers();
   createMainWindow();
@@ -668,6 +787,11 @@ app.whenReady().then(() => {
   pollTimer = setInterval(pollBackgroundMessages, MESSAGE_POLL_INTERVAL_MS);
   connectivityTimer = setInterval(monitorAppConnectivity, 4000);
 
+  powerMonitor.on("shutdown", () => {
+    isQuitting = true;
+    flushSessionCookies();
+  });
+
   app.on("activate", () => {
     focusMainWindow();
   });
@@ -675,6 +799,7 @@ app.whenReady().then(() => {
 
 app.on("before-quit", () => {
   isQuitting = true;
+  flushSessionCookies();
   if (pollTimer) {
     clearInterval(pollTimer);
     pollTimer = null;

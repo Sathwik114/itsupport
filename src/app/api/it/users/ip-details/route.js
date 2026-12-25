@@ -176,6 +176,12 @@ export async function GET(request) {
       peripheralDetails,
     });
   } catch (error) {
+    if (
+      error?.digest === "HANGING_PROMISE_REJECTION" ||
+      error?.digest === "NEXT_PRERENDER_INTERRUPTED"
+    ) {
+      throw error;
+    }
     console.error("GET /api/it/users/ip-details error:", error);
     return Response.json(
       { success: false, message: "Unable to load IP address details" },

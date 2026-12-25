@@ -257,7 +257,7 @@ function initUpdater({ getMainWindow, setIsQuitting }) {
     logUpdater("INFO", `Installing update ${latestState.newVersion} via quitAndInstall`);
     setIsQuitting(true);
     setImmediate(() => {
-      autoUpdater.quitAndInstall(false, true);
+      autoUpdater.quitAndInstall(true, true);
     });
   }
 

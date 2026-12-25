@@ -26,6 +26,12 @@ export async function GET() {
 
     return Response.json({ success: true, items });
   } catch (error) {
+    if (
+      error?.digest === "HANGING_PROMISE_REJECTION" ||
+      error?.digest === "NEXT_PRERENDER_INTERRUPTED"
+    ) {
+      throw error;
+    }
     console.error("GET /api/helpdesk/intercom error:", error);
     return Response.json(
       { success: false, message: "Unable to load intercom details" },
