@@ -48,6 +48,15 @@ export async function ensureHelpdeskTables() {
             ON dbo.ITSTaskChatMessages (RequestId, CreatedAt);
         END
 
+        IF COL_LENGTH('dbo.ITSTaskChatMessages', 'FileName') IS NULL
+          ALTER TABLE dbo.ITSTaskChatMessages ADD FileName NVARCHAR(255) NULL;
+
+        IF COL_LENGTH('dbo.ITSTaskChatMessages', 'FileType') IS NULL
+          ALTER TABLE dbo.ITSTaskChatMessages ADD FileType NVARCHAR(120) NULL;
+
+        IF COL_LENGTH('dbo.ITSTaskChatMessages', 'FileData') IS NULL
+          ALTER TABLE dbo.ITSTaskChatMessages ADD FileData VARBINARY(MAX) NULL;
+
         IF OBJECT_ID('DF_ITSHelpdeskRequests_CreatedAt', 'D') IS NOT NULL
           AND OBJECT_DEFINITION(OBJECT_ID('DF_ITSHelpdeskRequests_CreatedAt')) LIKE '%SYSUTCDATETIME%'
         BEGIN

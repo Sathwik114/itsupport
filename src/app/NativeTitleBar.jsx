@@ -557,8 +557,8 @@ export default function NativeTitleBar() {
                           <div className={styles.navPreviewCard}>
                             <div className={styles.dotsSubHeader}>IT Maintain Users (IT Level 1)</div>
                             <div className={styles.dotsUsersPreview}>
-                              <div><span>240430 · Rafi</span><span className={styles.dotsUserActive}>Enabled</span></div>
-                              <div><span>250453 · Sukumar</span><span className={styles.dotsUserDisabled}>Disabled</span></div>
+                              <div><span>230022 · Shakeer</span><span className={styles.dotsUserActive}>Enabled</span></div>
+                              <div><span>250476 · Rajesh</span><span className={styles.dotsUserDisabled}>Disabled</span></div>
                             </div>
                           </div>
                           <figcaption><strong>5. IT Maintain Users (IT Level 1):</strong><br />Enable or disable employee accounts. Disabled users (<code>Active = N</code>) cannot sign in until re-enabled.</figcaption>
@@ -623,9 +623,10 @@ export default function NativeTitleBar() {
                             </div>
                             <div className={styles.navPreviewMenu}>
                               <div><strong>↻ &nbsp;Refresh</strong><span>Ctrl R</span></div>
-                              <div><strong>▢ &nbsp;Restore</strong><span>Centered</span></div>
-                              <div><strong>— &nbsp;Minimize</strong><span>Taskbar</span></div>
-                              <div><strong>□ &nbsp;Maximize</strong><span>Full</span></div>
+                              <div><strong>— &nbsp;Minimize</strong><span>Ctrl M</span></div>
+                              <div><strong>l to search bar in the left
+                                □ &nbsp;Restore</strong><span>Ctrl Shift M</span></div>
+                              <div><strong>▢ &nbsp;Maximize</strong><span>Ctrl Shift M</span></div>
                               <div className={styles.navPreviewDanger}><strong>× &nbsp;Close</strong><span>Alt+F4</span></div>
                             </div>
                           </div>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatMessageDateDivider, getMessageDateKey } from "../../lib/chat-date";
 import styles from "./dashboard.module.css";
 import HelpdeskView from "./HelpdeskView";
 import ITMaintainUsersView from "./ITMaintainUsersView";
@@ -1743,6 +1744,7 @@ export default function ChatDashboard({
       <main className={styles.chatPane}>
         {activePanel === "reports" ? (
           <ITReportsView
+            onPreviewFile={(file) => setPreviewFile(file)}
             onClose={() => {
               setActivePanel(null);
               setActiveId(null);
@@ -1817,12 +1819,7 @@ export default function ChatDashboard({
               </div>
 
               <div className={styles.chatHeaderActions} ref={chatMenuRef}>
-                {activeChat.isGroup &&
-                  !(
-                    (activeChat.id === "channel-gti-members" ||
-                      activeChat.id === "channel-it-help-desk") &&
-                    !isItDepartment
-                  ) && (
+                {activeChat.isGroup && (
                   <button
                     type="button"
                     className={styles.iconBtn}
@@ -2077,21 +2074,37 @@ export default function ChatDashboard({
               {activeMessages.length === 0 ? (
                 <p className={styles.noMessages}>No messages yet</p>
               ) : (
-                activeMessages.map((msg) => {
+                activeMessages.map((msg, index) => {
+                  const dateKey = getMessageDateKey(msg.createdAtMs);
+                  const prevDateKey =
+                    index > 0
+                      ? getMessageDateKey(activeMessages[index - 1].createdAtMs)
+                      : "";
+                  const showDateDivider = Boolean(dateKey && dateKey !== prevDateKey);
+                  const dateDivider = showDateDivider ? (
+                    <div className={styles.dateDividerRow}>
+                      <span className={styles.dateDividerPill}>
+                        {formatMessageDateDivider(msg.createdAtMs)}
+                      </span>
+                    </div>
+                  ) : null;
+
                   if (msg.isGroupMembershipUpdate) {
                     return (
-                      <div
-                        key={msg.id}
-                        className={styles.groupMembershipEventRow}
-                        role="status"
-                      >
-                        <div className={styles.groupMembershipEvent}>
-                          <span>{msg.text}</span>
-                          <span className={styles.groupMembershipEventTime}>
-                            {msg.time}
-                          </span>
+                      <Fragment key={msg.id}>
+                        {dateDivider}
+                        <div
+                          className={styles.groupMembershipEventRow}
+                          role="status"
+                        >
+                          <div className={styles.groupMembershipEvent}>
+                            <span>{msg.text}</span>
+                            <span className={styles.groupMembershipEventTime}>
+                              {msg.time}
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      </Fragment>
                     );
                   }
 
@@ -2099,9 +2112,10 @@ export default function ChatDashboard({
                   const isSelected = selectedMsgIds.includes(msg.id);
 
                   return (
-                    <div
-                      key={msg.id}
-                      className={styles.msgSelectableRow}
+                    <Fragment key={msg.id}>
+                      {dateDivider}
+                      <div
+                        className={styles.msgSelectableRow}
                       onClick={() => {
                         if (selectionMode) {
                           toggleSelectMsg(msg.id);
@@ -2481,6 +2495,7 @@ export default function ChatDashboard({
                       </div>
                     </div>
                   </div>
+                    </Fragment>
                   );
                 })
               )}

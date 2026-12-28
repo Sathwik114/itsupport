@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { formatMessageDateDivider, getMessageDateKey } from "../../lib/chat-date";
 import styles from "./admin-views.module.css";
 
 function csvCell(value) {
@@ -62,7 +63,7 @@ function getCurrentWeekNumber() {
   return currentWeek?.number || 1;
 }
 
-export default function ITReportsView({ onClose }) {
+export default function ITReportsView({ onClose, onPreviewFile }) {
   const [requests, setRequests] = useState([]);
   const [selectedReportId, setSelectedReportId] = useState(null);
   const [query, setQuery] = useState("");
@@ -394,21 +395,100 @@ export default function ITReportsView({ onClose }) {
             ) : taskChatMessages.length === 0 ? (
               <p className={styles.reportChatEmpty}>No task chat messages yet.</p>
             ) : (
-              taskChatMessages.map((m) => (
-                <div
-                  key={m.id}
-                  className={
-                    m.fromMe
-                      ? styles.reportChatBubbleMe
-                      : styles.reportChatBubbleOther
-                  }
-                >
-                  <div className={styles.reportChatText}>{m.text}</div>
-                  <span className={styles.reportChatMeta}>
-                    {m.sender} · {m.time}
-                  </span>
-                </div>
-              ))
+              taskChatMessages.map((m, index) => {
+                const dateKey = getMessageDateKey(m.createdAtMs);
+                const prevDateKey =
+                  index > 0
+                    ? getMessageDateKey(taskChatMessages[index - 1].createdAtMs)
+                    : "";
+                const showDateDivider = Boolean(dateKey && dateKey !== prevDateKey);
+                return (
+                  <Fragment key={m.id}>
+                    {showDateDivider && (
+                      <div className={styles.reportDateDividerRow}>
+                        <span className={styles.reportDateDividerPill}>
+                          {formatMessageDateDivider(m.createdAtMs)}
+                        </span>
+                      </div>
+                    )}
+                    <div
+                      className={
+                        m.fromMe
+                          ? styles.reportChatBubbleMe
+                          : styles.reportChatBubbleOther
+                      }
+                    >
+                      {m.text && <div className={styles.reportChatText}>{m.text}</div>}
+                      {m.file && (
+                        <div className={styles.reportBubbleMedia}>
+                          {m.file.type?.startsWith("image/") ? (
+                            <button
+                              type="button"
+                              className={styles.reportBubbleImageBtn}
+                              onClick={() => onPreviewFile?.(m.file)}
+                              aria-label={`Open ${m.file.name}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={m.file.url}
+                                alt={m.file.name}
+                                className={styles.reportBubbleImage}
+                              />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className={styles.reportFileBtn}
+                              onClick={() => onPreviewFile?.(m.file)}
+                            >
+                              📎 {m.file.name}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      <span className={styles.reportChatMeta}>
+                        <span>{m.sender} · {m.time}</span>
+                        {m.isSeen ? (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            aria-label="Seen"
+                            title="Seen"
+                          >
+                            <circle cx="12" cy="12" r="10" fill="#2563eb" />
+                            <path
+                              d="m7.5 12.5 3 3 6-6.5"
+                              fill="none"
+                              stroke="#ffffff"
+                              strokeWidth="2.3"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        ) : (
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            aria-label="Unread"
+                            title="Unread"
+                          >
+                            <circle
+                              cx="12"
+                              cy="12"
+                              r="9"
+                              fill="none"
+                              stroke="#94a3b8"
+                              strokeWidth="2"
+                            />
+                          </svg>
+                        )}
+                      </span>
+                    </div>
+                  </Fragment>
+                );
+              })
             )}
           </div>
         </div>

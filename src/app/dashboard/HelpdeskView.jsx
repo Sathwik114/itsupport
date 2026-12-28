@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { formatMessageDateDivider, getMessageDateKey } from "../../lib/chat-date";
+
+const TASK_QUICK_EMOJIS = [
+  "😀", "😃", "😄", "😁", "😅", "😂", "😊", "😉", "😍", "🤔",
+  "🥰", "😎", "😢", "😡", "👍", "👎", "👏", "🙌", "🙏", "👌",
+  "🤝", "🎉", "🔥", "✅", "❌", "⚠️", "⏳", "💻", "🖥️", "📱",
+  "🔧", "⚙️", "📁", "📎", "📌", "🚀", "👋", "👉", "❤️", "💯",
+  "💪", "🎯", "⭐", "💡", "🔒", "☕",
+];
 import styles from "./helpdesk.module.css";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -19,6 +28,9 @@ export default function HelpdeskView({
   onPreviewFile,
 }) {
   const raiseFileInputRef = useRef(null);
+  const taskChatFileInputRef = useRef(null);
+  const taskUploadTargetIdRef = useRef(null);
+  const taskEmojiRef = useRef(null);
   const taskChatMessagesRef = useRef(null);
   const initialScrolledTaskChatRef = useRef(null);
   const prevTaskLastMsgIdRef = useRef(null);
@@ -38,6 +50,9 @@ export default function HelpdeskView({
   const [openChatId, setOpenChatId] = useState(null);
   const [taskMessages, setTaskMessages] = useState({});
   const [taskDrafts, setTaskDrafts] = useState({});
+  const [taskFiles, setTaskFiles] = useState({});
+  const [taskEmojiOpenId, setTaskEmojiOpenId] = useState(null);
+  const [taskSendingId, setTaskSendingId] = useState(null);
   const [actionBusyId, setActionBusyId] = useState(null);
 
   const loadRequests = useCallback(async () => {
@@ -313,23 +328,54 @@ export default function HelpdeskView({
     }
   }
 
+  useEffect(() => {
+    if (!taskEmojiOpenId) return undefined;
+    function handleOutside(event) {
+      if (taskEmojiRef.current && !taskEmojiRef.current.contains(event.target)) {
+        setTaskEmojiOpenId(null);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [taskEmojiOpenId]);
+
   async function handleSendTaskMessage(e, requestId) {
     e.preventDefault();
     const text = String(taskDrafts[requestId] || "").trim();
-    if (!text) return;
+    const file = taskFiles[requestId] || null;
+    if ((!text && !file) || taskSendingId === requestId) return;
 
-    const response = await fetch("/api/helpdesk/task-chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ requestId, text }),
-    });
-    const result = await response.json();
-    if (response.ok && result.success && result.message) {
-      setTaskMessages((prev) => ({
-        ...prev,
-        [requestId]: [...(prev[requestId] || []), result.message],
-      }));
-      setTaskDrafts((prev) => ({ ...prev, [requestId]: "" }));
+    setTaskSendingId(requestId);
+    try {
+      let response;
+      if (file) {
+        const formData = new FormData();
+        formData.append("requestId", String(requestId));
+        formData.append("text", text);
+        formData.append("file", file);
+        response = await fetch("/api/helpdesk/task-chat", {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        response = await fetch("/api/helpdesk/task-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ requestId, text }),
+        });
+      }
+      const result = await response.json();
+      if (response.ok && result.success && result.message) {
+        setTaskMessages((prev) => ({
+          ...prev,
+          [requestId]: [...(prev[requestId] || []), result.message],
+        }));
+        setTaskDrafts((prev) => ({ ...prev, [requestId]: "" }));
+        setTaskFiles((prev) => ({ ...prev, [requestId]: null }));
+        setTaskEmojiOpenId(null);
+      }
+    } finally {
+      setTaskSendingId(null);
     }
   }
 
@@ -516,7 +562,10 @@ export default function HelpdeskView({
             const msgs = taskMessages[req.id] || [];
 
             return (
-              <article key={req.id} className={styles.card}>
+              <article
+                key={req.id}
+                className={`${styles.card} ${isChatOpen ? styles.cardChatOpen : ""}`}
+              >
                 <div className={styles.cardTop}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                     <span className={styles.taskBadge}>TASK #{req.id}</span>
@@ -662,47 +711,235 @@ export default function HelpdeskView({
                       {msgs.length === 0 ? (
                         <p className={styles.taskChatEmpty}>No messages yet.</p>
                       ) : (
-                        msgs.map((m) => (
-                          <div
-                            key={m.id}
-                            className={
-                              m.fromMe
-                                ? styles.taskBubbleMe
-                                : styles.taskBubbleOther
-                            }
-                          >
-                            <div>{m.text}</div>
-                            <span className={styles.taskBubbleMeta}>
-                              {m.sender} · {m.time}
-                            </span>
-                          </div>
-                        ))
+                        msgs.map((m, index) => {
+                          const dateKey = getMessageDateKey(m.createdAtMs);
+                          const prevDateKey =
+                            index > 0
+                              ? getMessageDateKey(msgs[index - 1].createdAtMs)
+                              : "";
+                          const showDateDivider = Boolean(
+                            dateKey && dateKey !== prevDateKey
+                          );
+                          return (
+                            <Fragment key={m.id}>
+                              {showDateDivider && (
+                                <div className={styles.taskDateDividerRow}>
+                                  <span className={styles.taskDateDividerPill}>
+                                    {formatMessageDateDivider(m.createdAtMs)}
+                                  </span>
+                                </div>
+                              )}
+                              <div
+                                className={
+                                  m.fromMe
+                                    ? styles.taskBubbleMe
+                                    : styles.taskBubbleOther
+                                }
+                              >
+                                {m.text && <div>{m.text}</div>}
+                                {m.file && (
+                                  <div className={styles.taskBubbleMedia}>
+                                    {m.file.type?.startsWith("image/") ? (
+                                      <button
+                                        type="button"
+                                        className={styles.taskBubbleImageBtn}
+                                        onClick={() => onPreviewFile?.(m.file)}
+                                        aria-label={`Open ${m.file.name}`}
+                                      >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                          src={m.file.url}
+                                          alt={m.file.name}
+                                          className={styles.taskBubbleImage}
+                                        />
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className={styles.taskFileBtn}
+                                        onClick={() => onPreviewFile?.(m.file)}
+                                      >
+                                        <span>📎 {m.file.name}</span>
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                                <span className={styles.taskBubbleMeta}>
+                                  <span>{m.sender} · {m.time}</span>
+                                  {m.isSeen ? (
+                                    <svg
+                                      width="14"
+                                      height="14"
+                                      viewBox="0 0 24 24"
+                                      aria-label="Seen"
+                                      title="Seen"
+                                    >
+                                      <circle cx="12" cy="12" r="10" fill="#2563eb" />
+                                      <path
+                                        d="m7.5 12.5 3 3 6-6.5"
+                                        fill="none"
+                                        stroke="#ffffff"
+                                        strokeWidth="2.3"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                      />
+                                    </svg>
+                                  ) : (
+                                    <svg
+                                      width="14"
+                                      height="14"
+                                      viewBox="0 0 24 24"
+                                      aria-label="Unread"
+                                      title="Unread"
+                                    >
+                                      <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                        fill="none"
+                                        stroke="#94a3b8"
+                                        strokeWidth="2"
+                                      />
+                                    </svg>
+                                  )}
+                                </span>
+                              </div>
+                            </Fragment>
+                          );
+                        })
                       )}
                     </div>
 
                     {canChatInTask ? (
-                      <form
-                        className={styles.taskChatComposer}
-                        onSubmit={(e) => handleSendTaskMessage(e, req.id)}
-                      >
-                        <input
-                          type="text"
-                          className={styles.taskChatInput}
-                          placeholder={`Message ${
-                            isAssignee ? req.requesterName : req.tookOverByName || "IT Support"
-                          }...`}
-                          value={taskDrafts[req.id] || ""}
-                          onChange={(e) =>
-                            setTaskDrafts((prev) => ({
-                              ...prev,
-                              [req.id]: e.target.value,
-                            }))
-                          }
-                        />
-                        <button type="submit" className={styles.taskChatSendBtn}>
-                          Send
-                        </button>
-                      </form>
+                      <div className={styles.taskComposerWrap}>
+                        {taskFiles[req.id] && (
+                          <div className={styles.taskSelectedFileBar}>
+                            <span>📎 {taskFiles[req.id].name}</span>
+                            <button
+                              type="button"
+                              className={styles.taskSelectedFileClear}
+                              onClick={() =>
+                                setTaskFiles((prev) => ({ ...prev, [req.id]: null }))
+                              }
+                              aria-label="Remove attachment"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        )}
+                        <form
+                          className={styles.taskChatComposer}
+                          onSubmit={(e) => handleSendTaskMessage(e, req.id)}
+                        >
+                          <button
+                            type="button"
+                            className={styles.taskComposerIconBtn}
+                            aria-label="Attach image or file"
+                            title="Attach image or file"
+                            onClick={() => {
+                              taskUploadTargetIdRef.current = req.id;
+                              taskChatFileInputRef.current?.click();
+                            }}
+                          >
+                            <svg
+                              width="17"
+                              height="17"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                            </svg>
+                          </button>
+
+                          <div
+                            className={styles.taskInputEmojiWrap}
+                            ref={taskEmojiOpenId === req.id ? taskEmojiRef : null}
+                          >
+                            <input
+                              type="text"
+                              className={styles.taskChatInput}
+                              placeholder={`Message ${
+                                isAssignee
+                                  ? req.requesterName
+                                  : req.tookOverByName || "IT Support"
+                              }...`}
+                              value={taskDrafts[req.id] || ""}
+                              onChange={(e) =>
+                                setTaskDrafts((prev) => ({
+                                  ...prev,
+                                  [req.id]: e.target.value,
+                                }))
+                              }
+                              onPaste={(e) => {
+                                const items = e.clipboardData?.items;
+                                if (!items) return;
+                                for (const item of items) {
+                                  if (item.kind === "file") {
+                                    const pasted = item.getAsFile();
+                                    if (pasted) {
+                                      e.preventDefault();
+                                      setTaskFiles((prev) => ({
+                                        ...prev,
+                                        [req.id]: pasted,
+                                      }));
+                                      break;
+                                    }
+                                  }
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className={styles.taskEmojiBtn}
+                              aria-label="Insert emoji"
+                              title="Insert emoji"
+                              onClick={() =>
+                                setTaskEmojiOpenId((prev) =>
+                                  prev === req.id ? null : req.id
+                                )
+                              }
+                            >
+                              😊
+                            </button>
+                            {taskEmojiOpenId === req.id && (
+                              <div
+                                className={styles.taskEmojiPicker}
+                                role="dialog"
+                                aria-label="Emoji picker"
+                              >
+                                {TASK_QUICK_EMOJIS.map((emoji) => (
+                                  <button
+                                    key={emoji}
+                                    type="button"
+                                    className={styles.taskEmojiItem}
+                                    onClick={() =>
+                                      setTaskDrafts((prev) => ({
+                                        ...prev,
+                                        [req.id]: `${prev[req.id] || ""}${emoji}`,
+                                      }))
+                                    }
+                                  >
+                                    {emoji}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className={styles.taskChatSendBtn}
+                            disabled={taskSendingId === req.id}
+                          >
+                            {taskSendingId === req.id ? "..." : "Send"}
+                          </button>
+                        </form>
+                      </div>
                     ) : (
                       <div className={styles.taskChatReadOnly}>Read-only</div>
                     )}
@@ -713,6 +950,21 @@ export default function HelpdeskView({
           })
         )}
       </div>
+
+      <input
+        ref={taskChatFileInputRef}
+        type="file"
+        accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
+        style={{ display: "none" }}
+        onChange={(e) => {
+          const targetId = taskUploadTargetIdRef.current;
+          const file = e.target.files?.[0] || null;
+          if (targetId && file) {
+            setTaskFiles((prev) => ({ ...prev, [targetId]: file }));
+          }
+          e.target.value = "";
+        }}
+      />
 
       {raiseModalOpen && (
         <div
