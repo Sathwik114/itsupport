@@ -251,31 +251,57 @@ export async function POST(request) {
     const readByReq = isRequester ? 1 : 0;
     const readByAssg = isAssignee ? 1 : 0;
 
-    const inserted = await prisma.$queryRaw`
-      INSERT INTO dbo.ITSTaskChatMessages (
-        RequestId,
-        SenderEmpID,
-        EncryptedMessage,
-        MessageHash,
-        FileName,
-        FileType,
-        FileData,
-        IsReadByRequester,
-        IsReadByAssignee
-      )
-      OUTPUT INSERTED.Id, INSERTED.CreatedAt
-      VALUES (
-        ${requestId},
-        ${senderEmpId},
-        ${encryptedMessage},
-        ${messageHash},
-        ${fileName},
-        ${fileType},
-        ${compressedFile},
-        ${readByReq},
-        ${readByAssg}
-      )
-    `;
+    const inserted = compressedFile
+      ? await prisma.$queryRaw`
+          INSERT INTO dbo.ITSTaskChatMessages (
+            RequestId,
+            SenderEmpID,
+            EncryptedMessage,
+            MessageHash,
+            FileName,
+            FileType,
+            FileData,
+            IsReadByRequester,
+            IsReadByAssignee
+          )
+          OUTPUT INSERTED.Id, INSERTED.CreatedAt
+          VALUES (
+            ${requestId},
+            ${senderEmpId},
+            ${encryptedMessage},
+            ${messageHash},
+            ${fileName},
+            ${fileType},
+            ${compressedFile},
+            ${readByReq},
+            ${readByAssg}
+          )
+        `
+      : await prisma.$queryRaw`
+          INSERT INTO dbo.ITSTaskChatMessages (
+            RequestId,
+            SenderEmpID,
+            EncryptedMessage,
+            MessageHash,
+            FileName,
+            FileType,
+            FileData,
+            IsReadByRequester,
+            IsReadByAssignee
+          )
+          OUTPUT INSERTED.Id, INSERTED.CreatedAt
+          VALUES (
+            ${requestId},
+            ${senderEmpId},
+            ${encryptedMessage},
+            ${messageHash},
+            NULL,
+            NULL,
+            NULL,
+            ${readByReq},
+            ${readByAssg}
+          )
+        `;
 
     const row = Array.isArray(inserted) ? inserted[0] : null;
     const insertedId = row?.Id ? String(row.Id) : `${Date.now()}`;
